@@ -1,6 +1,11 @@
 # Image Processing Toolkit (PyPI Package) 📦
 
-Este projeto oferece funcionalidades de processamento de imagens.
+Modular Python library for image transformation and analysis, structured for package distribution via Pip
+
+[![PyPI](https://img.shields.io/badge/PyPI-Package-3775A9?logo=pypi&logoColor=white)](https://pypi.org/)
+[![Python](https://img.shields.io/badge/Python-3.8%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
+[![Build](https://img.shields.io/badge/Build-Passing-brightgreen?logo=github-actions&logoColor=white)]()
+[![Library](https://img.shields.io/badge/Type-Library-orange)]()
 
 ## Instalação
 
