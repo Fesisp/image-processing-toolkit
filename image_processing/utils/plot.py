@@ -1,57 +1,75 @@
-# Importa o módulo pyplot da biblioteca matplotlib
 import matplotlib.pyplot as plt
+import numpy as np
+from typing import Sequence, Optional, Union
 
-def plot_image(image):
+def plot_image(image: np.ndarray, title: Optional[str] = None, cmap: Optional[str] = None) -> None:
     """
-    Exibe uma única imagem em escala de cinza.
-
-    Args:
-        image (numpy.ndarray): O array da imagem a ser plotada.
+    Plots a single image with optional custom colormap and title.
     """
-    plt.figure(figsize=(12, 4))
-    plt.imshow(image, cmap='gray')
-    plt.axis('off')  # Desliga os eixos
+    plt.figure(figsize=(8, 6))
+    if title:
+        plt.title(title, fontsize=14, pad=10)
+    
+    # Auto-detect grayscale if 2D array
+    if cmap is None and len(image.shape) == 2:
+        cmap = 'gray'
+        
+    plt.imshow(image, cmap=cmap)
+    plt.axis('off')
+    plt.tight_layout()
     plt.show()
 
-def plot_result(args):
+def plot_result(*args: np.ndarray, titles: Optional[Sequence[str]] = None) -> None:
     """
-    Plota múltiplas imagens lado a lado, com a última rotulada como 'Result'.
-
-    Args:
-        args (list or tuple): Uma lista ou tupla de objetos imagem a serem plotados.
+    Plots multiple images side by side for direct visual comparison.
     """
     number_images = len(args)
-    fig, axis = plt.subplots(nrows=1, ncols=number_images, figsize=(12, 4))
+    if number_images == 0:
+        raise ValueError("At least one image must be passed to plot_result.")
 
-    # Cria a lista de nomes para as imagens, a última é 'Result'
-    names_list = ["Image {}".format(i) for i in range(1, number_images)]
-    names_list.append('Result')
+    fig, axes = plt.subplots(nrows=1, ncols=number_images, figsize=(5 * number_images, 5))
+    if number_images == 1:
+        axes = [axes]
 
-    # Itera sobre os subplots, nomes e imagens para plotar
-    for ax, name, image in zip(axis, names_list, args):
-        ax.set_title(name)
-        ax.imshow(image, cmap='gray')
-        ax.axis('off') # Desliga os eixos para cada subplot
+    if titles is None:
+        titles = [f"Image {i+1}" for i in range(number_images - 1)] + ["Result"]
+    elif len(titles) < number_images:
+        titles = list(titles) + [f"Image {i+1}" for i in range(len(titles), number_images)]
 
-    fig.tight_layout() # Ajusta o layout para evitar sobreposição
+    for ax, name, image in zip(axes, titles, args):
+        ax.set_title(name, fontsize=12, pad=8)
+        cmap = 'gray' if len(image.shape) == 2 else None
+        ax.imshow(image, cmap=cmap)
+        ax.axis('off')
+
+    fig.tight_layout()
     plt.show()
 
-def plot_histogram(image):
+def plot_histogram(image: np.ndarray) -> None:
     """
-    Plota os histogramas dos canais de cor (vermelho, verde, azul) de uma imagem.
-    Ideal para imagens coloridas (3 canais).
-
-    Args:
-        image (numpy.ndarray): O array da imagem (espera-se ser 3D para RGB).
+    Plots color/intensity distribution histograms for RGB or Grayscale images.
     """
-    fig, axis = plt.subplots(nrows=1, ncols=3, figsize=(12, 4), sharex=True, sharey=True)
-    color_list = ['red', 'green', 'blue']
+    if len(image.shape) == 2:
+        # Grayscale image
+        plt.figure(figsize=(8, 4))
+        plt.title('Grayscale Histogram', fontsize=12)
+        plt.hist(image.ravel(), bins=256, color='black', alpha=0.7, range=(0, 255 if image.max() > 1.0 else 1.0))
+        plt.xlabel('Pixel Intensity')
+        plt.ylabel('Frequency')
+        plt.tight_layout()
+        plt.show()
+    elif len(image.shape) == 3:
+        # RGB Image
+        fig, axes = plt.subplots(nrows=1, ncols=3, figsize=(12, 4), sharex=True, sharey=True)
+        color_list = ['red', 'green', 'blue']
 
-    # Itera sobre os subplots e as cores para plotar cada canal
-    for index, (ax, color) in enumerate(zip(axis, color_list)):
-        ax.set_title('{} histogram'.format(color.title()))
-        # Seleciona o canal específico, achata-o e plota o histograma
-        ax.hist(image[:, :, index].ravel(), bins=256, color=color, alpha=0.8)
+        for index, (ax, color) in enumerate(zip(axes, color_list)):
+            ax.set_title(f'{color.title()} Channel', fontsize=11)
+            ax.hist(image[:, :, index].ravel(), bins=256, color=color, alpha=0.7)
+            ax.set_xlabel('Pixel Value')
+            ax.set_ylabel('Count')
 
-    fig.tight_layout() # Ajusta o layout
-    plt.show()
+        fig.tight_layout()
+        plt.show()
+    else:
+        raise ValueError("Unsupported image shape for histogram plotting.")
